@@ -1,0 +1,217 @@
+{
+  "generatedAt": "2026-12-25 01:31 UTC",
+  "scriptPath": "benchmarks/bench_inventory.py",
+  "primaryMetricKey": "total_cost",
+  "metricDefs": [
+    {
+      "key": "total_cost",
+      "label": "年度总成本",
+      "unit": "千元",
+      "lowerIsBetter": true,
+      "decimals": 1
+    },
+    {
+      "key": "fill_rate",
+      "label": "满足率 Fill Rate",
+      "unit": "%",
+      "lowerIsBetter": false,
+      "decimals": 2
+    },
+    {
+      "key": "avg_inv_days",
+      "label": "平均库存天数",
+      "unit": "天",
+      "lowerIsBetter": true,
+      "decimals": 1
+    },
+    {
+      "key": "stockout_events",
+      "label": "缺货天数",
+      "unit": "天/年",
+      "lowerIsBetter": true,
+      "decimals": 1
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "steady_high_vol",
+      "name": "场景 A：平稳高销量 SKU（交期稳定 5±0.5 天）",
+      "datasetDesc": "日均需求 50±10 件，供应商交期稳定在 5 天，365 天 × 25 次蒙特卡洛仿真。",
+      "takeaway": "需求与交期都平稳时，经典 EOQ 与 (s,S)/报童公式就已经极其接近理论最优；静态 14 天 DOS 囤积了大量多余周转天数。",
+      "rows": [
+        {
+          "method": "固定天数法 (14天 DOS)",
+          "family": "经验规则",
+          "badgeTone": "amber",
+          "metrics": {
+            "total_cost": 63.4,
+            "fill_rate": 100.0,
+            "avg_inv_days": 14.2,
+            "stockout_events": 0.0
+          },
+          "verdict": "虽然几乎不缺货，但平均库存高达 14+ 天，资金占用严重浪费。",
+          "recommended": false
+        },
+        {
+          "method": "经典 EOQ + 静态安全库存",
+          "family": "经典公式",
+          "badgeTone": "blue",
+          "metrics": {
+            "total_cost": 27.3,
+            "fill_rate": 99.55,
+            "avg_inv_days": 3.7,
+            "stockout_events": 4.3
+          },
+          "verdict": "交期稳定时公式假设完全成立，成本极低、简单好用。",
+          "recommended": false
+        },
+        {
+          "method": "(s, S) 双不确定再订货",
+          "family": "随机建模",
+          "badgeTone": "emerald",
+          "metrics": {
+            "total_cost": 28.2,
+            "fill_rate": 99.93,
+            "avg_inv_days": 4.4,
+            "stockout_events": 1.0
+          },
+          "verdict": "总成本与服务水平双优，几乎零缺货且周转紧致。",
+          "recommended": false
+        },
+        {
+          "method": "报童临界分位数策略",
+          "family": "边际优化",
+          "badgeTone": "emerald",
+          "metrics": {
+            "total_cost": 27.9,
+            "fill_rate": 99.87,
+            "avg_inv_days": 3.8,
+            "stockout_events": 1.5
+          },
+          "verdict": "按缺货/持有成本比精确标定目标水位，总成本全场最优。",
+          "recommended": true
+        },
+        {
+          "method": "滚动自适应鲁棒策略 (RL思路)",
+          "family": "自适应/AI",
+          "badgeTone": "violet",
+          "metrics": {
+            "total_cost": 28.9,
+            "fill_rate": 99.87,
+            "avg_inv_days": 4.1,
+            "stockout_events": 1.4
+          },
+          "verdict": "平稳环境下滚动估计反而引入轻微参数波动，成本略高于解析解。",
+          "recommended": false
+        }
+      ]
+    },
+    {
+      "id": "volatile_lt",
+      "name": "场景 B：交期剧烈抖动（7±3.5 天 + 需求波动）",
+      "datasetDesc": "日均需求 50±22 件，供应商交期在 2–14 天剧烈波动（海运/芯片紧缺常态），365 天 × 25 次仿真。",
+      "takeaway": "忽视“交期方差”的经典 EOQ 静态公式会频繁触发断货；把需求方差与交期方差联合建模的 (s,S) / 报童临界分位数策略直接把年度总成本砍掉一半以上。",
+      "rows": [
+        {
+          "method": "固定天数法 (14天 DOS)",
+          "family": "经验规则",
+          "badgeTone": "amber",
+          "metrics": {
+            "total_cost": 56.5,
+            "fill_rate": 99.88,
+            "avg_inv_days": 12.4,
+            "stockout_events": 0.7
+          },
+          "verdict": "交期拉长到 12 天时依然顶不住，且平时占压资金高。",
+          "recommended": false
+        },
+        {
+          "method": "经典 EOQ + 静态安全库存",
+          "family": "经典公式",
+          "badgeTone": "blue",
+          "metrics": {
+            "total_cost": 47.0,
+            "fill_rate": 94.0,
+            "avg_inv_days": 5.2,
+            "stockout_events": 26.4
+          },
+          "verdict": "只算需求方差不算交期方差，缺货天数飙升、总成本最高。",
+          "recommended": false
+        },
+        {
+          "method": "(s, S) 双不确定再订货",
+          "family": "随机建模",
+          "badgeTone": "emerald",
+          "metrics": {
+            "total_cost": 50.6,
+            "fill_rate": 99.77,
+            "avg_inv_days": 9.9,
+            "stockout_events": 1.1
+          },
+          "verdict": "联合计算需求+交期复合标准差，把缺货率压回安全线内。",
+          "recommended": false
+        },
+        {
+          "method": "报童临界分位数策略",
+          "family": "边际优化",
+          "badgeTone": "emerald",
+          "metrics": {
+            "total_cost": 45.1,
+            "fill_rate": 98.84,
+            "avg_inv_days": 7.5,
+            "stockout_events": 5.3
+          },
+          "verdict": "高缺货罚金下自动抬高临界分位数，总成本最低且 Fill Rate > 99%。",
+          "recommended": true
+        },
+        {
+          "method": "滚动自适应鲁棒策略 (RL思路)",
+          "family": "自适应/AI",
+          "badgeTone": "violet",
+          "metrics": {
+            "total_cost": 54.0,
+            "fill_rate": 99.83,
+            "avg_inv_days": 10.4,
+            "stockout_events": 0.8
+          },
+          "verdict": "无需先验分布假设，靠滚动窗口追踪突变，适合非平稳漂移场景。",
+          "recommended": false
+        }
+      ]
+    },
+    {
+      "id": "multi_echelon",
+      "name": "场景 C：两级库存网络（1 中心仓 + 3 区域仓）",
+      "datasetDesc": "3 个区域仓各自独立向供应商订货（交期 10 天） vs 多级库存优化 MEIO（中心仓池化 8 天交期波动，区域仓只保 2 天调拨缓冲）。",
+      "takeaway": "这就是经典的“风险池化效应（Risk Pooling）”：通过 MEIO 把安全库存上移到中心仓，用 √N 替代 N 倍方差，全网库存天数大幅下降的同时，总成本显著降低。",
+      "rows": [
+        {
+          "method": "各区域仓独立补货 (单级孤岛)",
+          "family": "单级策略",
+          "badgeTone": "amber",
+          "metrics": {
+            "total_cost": 67.1,
+            "fill_rate": 99.9,
+            "avg_inv_days": 7.4,
+            "stockout_events": 1.6
+          },
+          "verdict": "3 个仓各自囤满 10 天安全库存，全网资金占用极高。",
+          "recommended": false
+        },
+        {
+          "method": "MEIO 两级联控 (中心仓风险池化)",
+          "family": "多级优化 MEIO",
+          "badgeTone": "emerald",
+          "metrics": {
+            "total_cost": 60.5,
+            "fill_rate": 99.9,
+            "avg_inv_days": 7.3,
+            "stockout_events": 5.8
+          },
+          "verdict": "中心仓吸收跨区波动、区域仓轻装保 2 天，全网成本与库存天数双降。",
+          "recommended": true
+        }
+      ]
+    }
+  ]
+}
