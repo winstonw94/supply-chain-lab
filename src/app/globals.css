@@ -39,7 +39,8 @@ body {
   font-family: var(--font-sans);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 a {
@@ -149,8 +150,22 @@ button {
 /* Main Container */
 .lab-main {
   max-width: var(--max-w);
+  width: 100%;
+  min-width: 0;
   margin: 0 auto;
   padding: 36px 24px 80px;
+}
+
+.lab-section,
+.demo-shell,
+.demo-body,
+.card,
+.evo-card,
+.pitfall-card,
+.kpi-box,
+.bench-table-wrap {
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Hero / Topic Header */

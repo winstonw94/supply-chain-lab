@@ -166,7 +166,7 @@ export function InventoryDemo() {
   const slice = sim.days.slice(0, visibleDays);
   const maxY = Math.max(
     900,
-    ...sim.days.map((d) => Math.max(d.onHand, d.sPoint * 1.15)) * 1.12
+    ...sim.days.map((d) => Math.max(d.onHand, d.sPoint * 1.15) * 1.12)
   );
   const xOf = (idx: number) => padL + (idx / 119) * (W - padL - padR);
   const yOf = (v: number) => padT + (1 - v / maxY) * (H - padT - padB);
@@ -326,7 +326,15 @@ export function InventoryDemo() {
               strokeWidth="1.5"
               strokeDasharray="5 4"
             />
-            <text x={W - padR - 4} y={yOf(sPoint) - 5} textAnchor="end" fontSize="10.5" fill="#b45309" fontWeight="600">
+            <rect
+              x={padL + 6}
+              y={yOf(sPoint) - 18}
+              width={118}
+              height={16}
+              rx="3"
+              fill="rgba(255, 255, 255, 0.92)"
+            />
+            <text x={padL + 10} y={yOf(sPoint) - 6} textAnchor="start" fontSize="10.5" fill="#b45309" fontWeight="600">
               再订货点 s = {sPoint}
             </text>
 

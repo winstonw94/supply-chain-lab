@@ -218,8 +218,8 @@ export function SopDemo() {
   const maxY = Math.max(
     1100,
     ...res.months.map((m) =>
-      Math.max(m.demand, m.regular + m.overtime + m.outsource + m.shortage, m.inventory)
-    ) * 1.15
+      Math.max(m.demand, m.regular + m.overtime + m.outsource + m.shortage, m.inventory) * 1.15
+    )
   );
   const slotW = (W - padL - padR) / 12;
   const barW = slotW * 0.56;

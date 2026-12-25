@@ -390,11 +390,14 @@ export function SolversDemo() {
                     />
                     <text
                       x={w.x}
-                      y={w.y - 4.8}
+                      y={w.y - 5.2}
                       textAnchor="middle"
                       fontSize="3.1"
                       fontWeight="700"
                       fill={isOpen ? "#141518" : "#9ca3af"}
+                      stroke="#fbfbfa"
+                      strokeWidth="0.9"
+                      paintOrder="stroke"
                     >
                       {w.id}
                     </text>
@@ -437,7 +440,7 @@ export function SolversDemo() {
                   />
                   <text
                     x={W - pR - 2}
-                    y={yOf(data.exactBest.totalCost) - 5}
+                    y={yOf(data.exactBest.totalCost) + 12}
                     textAnchor="end"
                     fontSize="10"
                     fill="#047857"

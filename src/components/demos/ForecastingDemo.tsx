@@ -198,7 +198,7 @@ export function ForecastingDemo() {
   const padB = 30;
   const maxY = Math.max(
     180,
-    ...points.map((p) => Math.max(p.actual, p.ets, p.arx, p.croston)) * 1.1
+    ...points.map((p) => Math.max(p.actual, p.ets, p.arx, p.croston) * 1.2)
   );
   const xOf = (idx: number) => padL + (idx / (points.length - 1)) * (W - padL - padR);
   const yOf = (v: number) => padT + (1 - v / maxY) * (H - padT - padB);

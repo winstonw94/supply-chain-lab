@@ -13,7 +13,7 @@ export function LabShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", maxWidth: "100%", overflowX: "clip" }}>
       <header className="lab-header">
         <div className="lab-header-inner">
           <Link href="/" className="lab-brand">
