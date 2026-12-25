@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+*.log
+.DS_Store
+__pycache__/
+*.pyc
+.wrangler/
+_shots/
