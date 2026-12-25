@@ -7,3 +7,6 @@ __pycache__/
 *.pyc
 .wrangler/
 _shots/
+next-env.d.ts
+tsconfig.tsbuildinfo
+
