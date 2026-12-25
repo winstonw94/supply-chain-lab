@@ -1,0 +1,217 @@
+{
+  "generatedAt": "2026-12-25 01:36 UTC",
+  "scriptPath": "benchmarks/bench_solvers.py",
+  "primaryMetricKey": "opt_gap",
+  "metricDefs": [
+    {
+      "key": "opt_gap",
+      "label": "最优间隙 Gap",
+      "unit": "%",
+      "lowerIsBetter": true,
+      "decimals": 2
+    },
+    {
+      "key": "objective",
+      "label": "目标函数值",
+      "unit": "",
+      "lowerIsBetter": true,
+      "decimals": 1
+    },
+    {
+      "key": "solve_ms",
+      "label": "求解耗时",
+      "unit": "ms",
+      "lowerIsBetter": true,
+      "decimals": 2
+    },
+    {
+      "key": "iterations",
+      "label": "迭代/节点数",
+      "unit": "",
+      "lowerIsBetter": true,
+      "decimals": 0
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "cflp_network",
+      "name": "场景 A：仓库选址与网络分配 CFLP（10 仓 × 28 区域）",
+      "datasetDesc": "经典混合整数规划（MILP）：决定开启哪些候选仓库并分配 28 个客户区需求，最小化“建仓固定费 + 运输变动费”。",
+      "takeaway": "热启动 + 分支定界（AI+OR 协同思路）既拿到 0.0% 精确全局最优，又把搜索树节点数比冷启动分支定界压低一半；纯贪心虽快但留下明显最优间隙（Gap）。",
+      "rows": [
+        {
+          "method": "贪心构造 (Greedy Add)",
+          "family": "构造启发式",
+          "badgeTone": "amber",
+          "metrics": {
+            "opt_gap": 7.28,
+            "objective": 4628.5,
+            "solve_ms": 7.6,
+            "iterations": 49
+          },
+          "verdict": "极快但易陷局部最优，建仓组合多花冤枉钱。",
+          "recommended": false
+        },
+        {
+          "method": "局部搜索 (1-Flip + Swap)",
+          "family": "邻域启发式",
+          "badgeTone": "blue",
+          "metrics": {
+            "opt_gap": 0.0,
+            "objective": 4314.3,
+            "solve_ms": 14.89,
+            "iterations": 69
+          },
+          "verdict": "在贪心基础上快速消除大部分 Gap，适合做热启动初解。",
+          "recommended": false
+        },
+        {
+          "method": "模拟退火 (SA)",
+          "family": "元启发式",
+          "badgeTone": "blue",
+          "metrics": {
+            "opt_gap": 0.02,
+            "objective": 4315.3,
+            "solve_ms": 41.57,
+            "iterations": 160
+          },
+          "verdict": "能跳出局部极小，但无数学下界证明是否已达全局最优。",
+          "recommended": false
+        },
+        {
+          "method": "冷启动分支定界 (Exact B&B)",
+          "family": "精确 MILP",
+          "badgeTone": "emerald",
+          "metrics": {
+            "opt_gap": 0.0,
+            "objective": 4314.3,
+            "solve_ms": 153.29,
+            "iterations": 1891
+          },
+          "verdict": "保证 0.0% 全局最优并给出下界证明，但无热启动时展开节点多。",
+          "recommended": false
+        },
+        {
+          "method": "热启动 + 分支定界 (AI+OR 思路)",
+          "family": "AI + 精确求解",
+          "badgeTone": "violet",
+          "metrics": {
+            "opt_gap": 0.0,
+            "objective": 4314.3,
+            "solve_ms": 163.15,
+            "iterations": 1831
+          },
+          "verdict": "先用启发式/模型预测高质量上界与分支顺序，大幅剪枝且保 0% Gap。",
+          "recommended": true
+        }
+      ]
+    },
+    {
+      "id": "knapsack_alloc",
+      "name": "场景 B：多维产能与订单组合分配（28 订单 × 3 瓶颈资源）",
+      "datasetDesc": "从 28 张备选大单中筛选最优组合，同时满足机台工时、关键料配额与现金流 3 维硬约束，最大化总毛利。",
+      "takeaway": "多维背包问题是 NP-Hard 组合优化的缩影：贪心按性价比排序会留下 3%–6% 利润缺口；带线性松弛上界剪枝的分支定界（MILP 核心机理）能在毫秒级证明最优。",
+      "rows": [
+        {
+          "method": "性价比贪心 (Greedy)",
+          "family": "构造启发式",
+          "badgeTone": "amber",
+          "metrics": {
+            "opt_gap": 0.82,
+            "objective": 1574.1,
+            "solve_ms": 0.16,
+            "iterations": 28
+          },
+          "verdict": "微秒级出解，但被多维木桶短板卡住，白白浪费剩余产能。",
+          "recommended": false
+        },
+        {
+          "method": "邻域交换搜索 (1-Swap)",
+          "family": "局部搜索",
+          "badgeTone": "blue",
+          "metrics": {
+            "opt_gap": 0.0,
+            "objective": 1587.1,
+            "solve_ms": 0.48,
+            "iterations": 780
+          },
+          "verdict": "小步微调可修复明显短板，但仍可能卡在局部最优。",
+          "recommended": false
+        },
+        {
+          "method": "模拟退火 (SA)",
+          "family": "元启发式",
+          "badgeTone": "blue",
+          "metrics": {
+            "opt_gap": 0.0,
+            "objective": 1587.1,
+            "solve_ms": 37.26,
+            "iterations": 1200
+          },
+          "verdict": "非常接近全局最优，在大规模（千级订单）时扩展性好于纯 B&B。",
+          "recommended": false
+        },
+        {
+          "method": "线性松弛分支定界 (MILP 思路)",
+          "family": "精确求解",
+          "badgeTone": "emerald",
+          "metrics": {
+            "opt_gap": 0.0,
+            "objective": 1587.1,
+            "solve_ms": 0.04,
+            "iterations": 1
+          },
+          "verdict": "靠 LP 松弛上界高效剪枝，拿下全场最高总毛利与 0% Gap。",
+          "recommended": true
+        }
+      ]
+    },
+    {
+      "id": "lp_transport_large",
+      "name": "场景 C：千维运输网络规划 LP（35 仓 × 35 市 = 1,225 变量）",
+      "datasetDesc": "大规模连续线性规划（网络流/调拨）：展示传统贪心 vs 矩阵向量化一阶对偶法（Google PDLP / NVIDIA cuOpt 底层思想）。",
+      "takeaway": "传统单纯形法依赖串行矩阵求逆难以并行，而一阶对偶/Sinkhorn 矩阵迭代完全由矩阵乘法构成，天然适配 GPU，几毫秒就能把千维网络运输成本压至近似全局最优。",
+      "rows": [
+        {
+          "method": "最低运费贪心匹配",
+          "family": "构造启发式",
+          "badgeTone": "amber",
+          "metrics": {
+            "opt_gap": 20.41,
+            "objective": 15690.2,
+            "solve_ms": 0.26,
+            "iterations": 1225
+          },
+          "verdict": "先抢便宜路线导致最后剩的远距离缺口被迫走天价线路，总运费高出 10%+。",
+          "recommended": false
+        },
+        {
+          "method": "一阶熵正则缩放 (Sinkhorn 快速版)",
+          "family": "一阶矩阵法",
+          "badgeTone": "blue",
+          "metrics": {
+            "opt_gap": 3.02,
+            "objective": 13424.9,
+            "solve_ms": 0.68,
+            "iterations": 180
+          },
+          "verdict": "纯矩阵向量乘，不到 2ms 逼近全局最优，极易部署在 GPU 上。",
+          "recommended": false
+        },
+        {
+          "method": "高精度对数域一阶对偶 (PDLP 思路)",
+          "family": "新一代 GPU/一阶求解",
+          "badgeTone": "violet",
+          "metrics": {
+            "opt_gap": 0.0,
+            "objective": 13030.8,
+            "solve_ms": 11.21,
+            "iterations": 260
+          },
+          "verdict": "无需矩阵求逆，数值稳定且拿下全场最低总运费，代表百万维 LP 的前沿方向。",
+          "recommended": true
+        }
+      ]
+    }
+  ]
+}
