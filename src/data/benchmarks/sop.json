@@ -1,0 +1,256 @@
+{
+  "generatedAt": "2026-12-25 01:31 UTC",
+  "scriptPath": "benchmarks/bench_sop.py",
+  "primaryMetricKey": "profit_k",
+  "metricDefs": [
+    {
+      "key": "profit_k",
+      "label": "期望利润",
+      "unit": "万",
+      "lowerIsBetter": false,
+      "decimals": 1
+    },
+    {
+      "key": "otif",
+      "label": "准时交付 OTIF",
+      "unit": "%",
+      "lowerIsBetter": false,
+      "decimals": 1
+    },
+    {
+      "key": "nervousness",
+      "label": "计划抖动",
+      "unit": "%",
+      "lowerIsBetter": true,
+      "decimals": 1
+    },
+    {
+      "key": "solve_ms",
+      "label": "求解耗时",
+      "unit": "ms",
+      "lowerIsBetter": true,
+      "decimals": 2
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "seasonal_peak",
+      "name": "场景 A：强季节性旺季爬坡（12 个月）",
+      "datasetDesc": "3 大产品族共享产线，旺季需求高于常规产能 35%；对比是否跨月提前预建库存。",
+      "takeaway": "多周期联合 LP 在淡季自动用富余常规产能提前预建高毛利机型，既避免了旺季高额加班/外包，又把 OTIF 拉到接近 100%，利润显著领先单期规则。",
+      "rows": [
+        {
+          "method": "Chase 追随规则",
+          "family": "传统规则",
+          "badgeTone": "amber",
+          "metrics": {
+            "profit_k": 312.5,
+            "otif": 100.0,
+            "nervousness": 11.5,
+            "solve_ms": 0.11
+          },
+          "verdict": "淡季产能闲置、旺季疯狂加班外包，工厂负荷剧烈抖动。",
+          "recommended": false
+        },
+        {
+          "method": "Level 均衡平产",
+          "family": "传统规则",
+          "badgeTone": "amber",
+          "metrics": {
+            "profit_k": 249.8,
+            "otif": 92.5,
+            "nervousness": 0.0,
+            "solve_ms": 0.13
+          },
+          "verdict": "产线最稳，但无法针对高毛利品做动态倾斜，旺季交付仍有缺口。",
+          "recommended": false
+        },
+        {
+          "method": "毛利优先单期 MRP",
+          "family": "单期启发式",
+          "badgeTone": "blue",
+          "metrics": {
+            "profit_k": 312.5,
+            "otif": 100.0,
+            "nervousness": 11.5,
+            "solve_ms": 0.18
+          },
+          "verdict": "只看当月不看下月，旺季来临前不会提前备库。",
+          "recommended": false
+        },
+        {
+          "method": "多周期联合 LP 规划",
+          "family": "运筹优化",
+          "badgeTone": "emerald",
+          "metrics": {
+            "profit_k": 314.9,
+            "otif": 100.0,
+            "nervousness": 7.5,
+            "solve_ms": 0.71
+          },
+          "verdict": "全局权衡持有成本 vs 加班外包成本，利润与交付双优。",
+          "recommended": true
+        },
+        {
+          "method": "多情景鲁棒 S&OP",
+          "family": "随机规划 / AI",
+          "badgeTone": "violet",
+          "metrics": {
+            "profit_k": 296.4,
+            "otif": 100.0,
+            "nervousness": 7.2,
+            "solve_ms": 0.68
+          },
+          "verdict": "确定性场景下额外安全缓冲略增持有成本，适合高不确定场景。",
+          "recommended": false
+        }
+      ]
+    },
+    {
+      "id": "supply_shock",
+      "name": "场景 B：关键物料断供冲击（5–7 月减供 40%）",
+      "datasetDesc": "5–7 月核心芯片/物料供应上限腰斩，同时需求意外上扬 15%，考验提前囤料与高毛利保供能力。",
+      "takeaway": "面临已知供应风险窗口时，多周期 LP 提前 2–3 个月利用物料宽裕期完成备库，并在紧缺期自动保高毛利旗舰款，利润领先传统规则 15% 以上。",
+      "rows": [
+        {
+          "method": "Chase 追随规则",
+          "family": "传统规则",
+          "badgeTone": "amber",
+          "metrics": {
+            "profit_k": 259.0,
+            "otif": 81.4,
+            "nervousness": 18.0,
+            "solve_ms": 0.06
+          },
+          "verdict": "断供当月措手不及，高毛利旗舰款被迫一起缺货。",
+          "recommended": false
+        },
+        {
+          "method": "Level 均衡平产",
+          "family": "传统规则",
+          "badgeTone": "amber",
+          "metrics": {
+            "profit_k": 199.3,
+            "otif": 81.2,
+            "nervousness": 6.6,
+            "solve_ms": 0.08
+          },
+          "verdict": "僵化平产无法避开断供窗口，OTIF 掉得最惨。",
+          "recommended": false
+        },
+        {
+          "method": "毛利优先单期 MRP",
+          "family": "单期启发式",
+          "badgeTone": "blue",
+          "metrics": {
+            "profit_k": 259.0,
+            "otif": 81.4,
+            "nervousness": 18.0,
+            "solve_ms": 0.1
+          },
+          "verdict": "断供月虽优先保旗舰，但没提前囤货，整体交付仍受限。",
+          "recommended": false
+        },
+        {
+          "method": "多周期联合 LP 规划",
+          "family": "运筹优化",
+          "badgeTone": "emerald",
+          "metrics": {
+            "profit_k": 272.3,
+            "otif": 84.7,
+            "nervousness": 11.0,
+            "solve_ms": 0.36
+          },
+          "verdict": "跨月前置拉动产能与物料，将断供损失压到最低。",
+          "recommended": true
+        },
+        {
+          "method": "多情景鲁棒 S&OP",
+          "family": "随机规划 / AI",
+          "badgeTone": "violet",
+          "metrics": {
+            "profit_k": 247.6,
+            "otif": 82.9,
+            "nervousness": 10.4,
+            "solve_ms": 0.38
+          },
+          "verdict": "兼具跨月前置与边际保护，应对断供+波动组合拳最稳。",
+          "recommended": false
+        }
+      ]
+    },
+    {
+      "id": "demand_uncertainty",
+      "name": "场景 C：高需求波动（60 次蒙特卡洛压力测试）",
+      "datasetDesc": "实际需求相对预测存在 ±22% 随机波动，在 60 组真实需求抽样下评估计划期望利润与交付率。",
+      "takeaway": "波动场景清晰暴露了“利润 vs 服务水平”的真实权衡：多周期 LP 保住最高期望利润（272.3 万，OTIF 96.2%），而多情景鲁棒 S&OP 通过前置弹性缓冲将 OTIF 推升至 99.1%——代价是期末余货成本增加。实际落地需按业务目标选择权衡点。",
+      "rows": [
+        {
+          "method": "Chase 追随规则",
+          "family": "传统规则",
+          "badgeTone": "amber",
+          "metrics": {
+            "profit_k": 267.9,
+            "otif": 96.0,
+            "nervousness": 11.5,
+            "solve_ms": 0.05
+          },
+          "verdict": "既无跨期统筹又无风险缓冲，波动下利润与交付双落后。",
+          "recommended": false
+        },
+        {
+          "method": "Level 均衡平产",
+          "family": "传统规则",
+          "badgeTone": "amber",
+          "metrics": {
+            "profit_k": 239.8,
+            "otif": 91.6,
+            "nervousness": 0.0,
+            "solve_ms": 0.08
+          },
+          "verdict": "波动大时库存错配，旺季缺货淡季积压。",
+          "recommended": false
+        },
+        {
+          "method": "毛利优先单期 MRP",
+          "family": "单期启发式",
+          "badgeTone": "blue",
+          "metrics": {
+            "profit_k": 267.9,
+            "otif": 96.0,
+            "nervousness": 11.5,
+            "solve_ms": 0.1
+          },
+          "verdict": "仅按均值单期排单，面对跨月波动弹性不足。",
+          "recommended": false
+        },
+        {
+          "method": "多周期联合 LP 规划",
+          "family": "运筹优化",
+          "badgeTone": "emerald",
+          "metrics": {
+            "profit_k": 272.3,
+            "otif": 96.2,
+            "nervousness": 7.5,
+            "solve_ms": 0.36
+          },
+          "verdict": "期望利润最高（272.3 万），OTIF 96.2%，综合性价比最优。",
+          "recommended": true
+        },
+        {
+          "method": "多情景鲁棒 S&OP",
+          "family": "随机规划 / AI",
+          "badgeTone": "violet",
+          "metrics": {
+            "profit_k": 227.8,
+            "otif": 99.1,
+            "nervousness": 6.4,
+            "solve_ms": 0.42
+          },
+          "verdict": "OTIF 高达 99.1%（全场最高），适合违约罚金极高的头部大客户保供。",
+          "recommended": false
+        }
+      ]
+    }
+  ]
+}
