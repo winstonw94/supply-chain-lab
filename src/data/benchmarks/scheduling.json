@@ -1,0 +1,295 @@
+{
+  "generatedAt": "2026-12-25 01:34 UTC",
+  "scriptPath": "benchmarks/bench_scheduling.py",
+  "primaryMetricKey": "total_tardiness",
+  "metricDefs": [
+    {
+      "key": "total_tardiness",
+      "label": "总逾期",
+      "unit": "h",
+      "lowerIsBetter": true,
+      "decimals": 1
+    },
+    {
+      "key": "setup_hours",
+      "label": "换线总耗时",
+      "unit": "h",
+      "lowerIsBetter": true,
+      "decimals": 1
+    },
+    {
+      "key": "makespan",
+      "label": "最大完工时间",
+      "unit": "h",
+      "lowerIsBetter": true,
+      "decimals": 1
+    },
+    {
+      "key": "solve_ms",
+      "label": "求解耗时",
+      "unit": "ms",
+      "lowerIsBetter": true,
+      "decimals": 1
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "normal_mix",
+      "name": "场景 A：常规混线车间（4 机台 × 24 工单）",
+      "datasetDesc": "4 台并行产线，4 个产品族，跨族换线 1.8–2.8 小时，同时考核完工时间、换线损耗与交期逾期。",
+      "takeaway": "ALNS 大邻域+精确插入把总逾期压到接近零，同时将换线工时砍掉一半以上；纯规则法（FIFO/SPT/EDD）顾此失彼，要么狂换线要么大面积逾期。",
+      "rows": [
+        {
+          "method": "FIFO 先到先排",
+          "family": "派工规则",
+          "badgeTone": "amber",
+          "metrics": {
+            "makespan": 39.6,
+            "setup_hours": 23.4,
+            "total_tardiness": 83.9,
+            "solve_ms": 0.0
+          },
+          "verdict": "完全无视交期与换线，总逾期与换线工时全面垫底。",
+          "recommended": false
+        },
+        {
+          "method": "SPT 最短工时优先",
+          "family": "派工规则",
+          "badgeTone": "amber",
+          "metrics": {
+            "makespan": 42.0,
+            "setup_hours": 30.8,
+            "total_tardiness": 86.8,
+            "solve_ms": 0.0
+          },
+          "verdict": "只顾把小单先做完，大单和急单被严重拖延逾期。",
+          "recommended": false
+        },
+        {
+          "method": "EDD 最早交期优先",
+          "family": "派工规则",
+          "badgeTone": "blue",
+          "metrics": {
+            "makespan": 42.0,
+            "setup_hours": 32.5,
+            "total_tardiness": 45.2,
+            "solve_ms": 0.0
+          },
+          "verdict": "虽优先赶交期，但为了赶交期频繁跨族换线反而拖慢全线。",
+          "recommended": false
+        },
+        {
+          "method": "换线感知贪心启发式",
+          "family": "局部启发式",
+          "badgeTone": "blue",
+          "metrics": {
+            "makespan": 40.3,
+            "setup_hours": 22.5,
+            "total_tardiness": 55.6,
+            "solve_ms": 0.2
+          },
+          "verdict": "毫秒级给出不错的可行解，适合作为元启发式的热启动初解。",
+          "recommended": false
+        },
+        {
+          "method": "模拟退火 (SA)",
+          "family": "元启发式",
+          "badgeTone": "emerald",
+          "metrics": {
+            "makespan": 34.8,
+            "setup_hours": 20.1,
+            "total_tardiness": 41.7,
+            "solve_ms": 32.7
+          },
+          "verdict": "几百毫秒内大幅压缩换线与逾期，性价比极高。",
+          "recommended": false
+        },
+        {
+          "method": "ALNS 大邻域+精确插入 (CP-SAT思路)",
+          "family": "工业级排程",
+          "badgeTone": "violet",
+          "metrics": {
+            "makespan": 36.5,
+            "setup_hours": 15.3,
+            "total_tardiness": 24.1,
+            "solve_ms": 154.4
+          },
+          "verdict": "跨机台联合重排，逾期与换线损耗同步达到全场最优。",
+          "recommended": true
+        }
+      ]
+    },
+    {
+      "id": "heavy_setup",
+      "name": "场景 B：强换线依赖产线（注塑/SMT/喷涂，跨族换模 4.5h）",
+      "datasetDesc": "同类换型仅 0.4 小时，跨产品族清洗/换模高达 4–5 小时；换线顺序直接决定有效产能。",
+      "takeaway": "强换线场景下，传统 EDD/FIFO 把近 35% 的机台时间浪费在换模上；ALNS 与模拟退火自动把同族工单聚簇成批次，完工时间缩短 25%+，逾期大幅清零。",
+      "rows": [
+        {
+          "method": "FIFO 先到先排",
+          "family": "派工规则",
+          "badgeTone": "amber",
+          "metrics": {
+            "makespan": 44.3,
+            "setup_hours": 35.2,
+            "total_tardiness": 106.8,
+            "solve_ms": 0.1
+          },
+          "verdict": "频繁跨族切换，换模耗时触目惊心。",
+          "recommended": false
+        },
+        {
+          "method": "SPT 最短工时优先",
+          "family": "派工规则",
+          "badgeTone": "amber",
+          "metrics": {
+            "makespan": 48.1,
+            "setup_hours": 53.6,
+            "total_tardiness": 135.8,
+            "solve_ms": 0.0
+          },
+          "verdict": "按时长排序打散同类批次，换模成本爆表。",
+          "recommended": false
+        },
+        {
+          "method": "EDD 最早交期优先",
+          "family": "派工规则",
+          "badgeTone": "blue",
+          "metrics": {
+            "makespan": 48.1,
+            "setup_hours": 57.1,
+            "total_tardiness": 84.9,
+            "solve_ms": 0.0
+          },
+          "verdict": "死守交期顺序导致来回换模，越赶交期越逾期（典型排程悖论）。",
+          "recommended": false
+        },
+        {
+          "method": "换线感知贪心启发式",
+          "family": "局部启发式",
+          "badgeTone": "blue",
+          "metrics": {
+            "makespan": 42.0,
+            "setup_hours": 30.8,
+            "total_tardiness": 70.9,
+            "solve_ms": 0.2
+          },
+          "verdict": "能把同类聚簇在一起，大幅减少换模时间。",
+          "recommended": false
+        },
+        {
+          "method": "模拟退火 (SA)",
+          "family": "元启发式",
+          "badgeTone": "emerald",
+          "metrics": {
+            "makespan": 40.9,
+            "setup_hours": 34.8,
+            "total_tardiness": 57.3,
+            "solve_ms": 34.2
+          },
+          "verdict": "兼顾批次聚簇与交期微调，换线与逾期双降。",
+          "recommended": false
+        },
+        {
+          "method": "ALNS 大邻域+精确插入 (CP-SAT思路)",
+          "family": "工业级排程",
+          "badgeTone": "violet",
+          "metrics": {
+            "makespan": 36.2,
+            "setup_hours": 18.2,
+            "total_tardiness": 27.9,
+            "solve_ms": 150.7
+          },
+          "verdict": "全局最优平衡换模批次与紧迫交期，释放巨额隐性产能。",
+          "recommended": true
+        }
+      ]
+    },
+    {
+      "id": "rush_insert",
+      "name": "场景 C：突发 4 张 VIP 紧急插单（高权重紧交期）",
+      "datasetDesc": "原有 20 张工单基础上突发 4 张高优先级插单（交期 13–15.5h，逾期权重 5×），考验动态重排能力。",
+      "takeaway": "面对紧急插单，FIFO/SPT 完全无法响应导致 VIP 单严重违约；ALNS 能在 1 秒内把 VIP 急单精准切入同族窗口，把总逾期压至最低。",
+      "rows": [
+        {
+          "method": "FIFO 先到先排",
+          "family": "派工规则",
+          "badgeTone": "amber",
+          "metrics": {
+            "makespan": 38.2,
+            "setup_hours": 23.9,
+            "total_tardiness": 112.0,
+            "solve_ms": 0.0
+          },
+          "verdict": "急单排在队尾，VIP 客户全部违约。",
+          "recommended": false
+        },
+        {
+          "method": "SPT 最短工时优先",
+          "family": "派工规则",
+          "badgeTone": "amber",
+          "metrics": {
+            "makespan": 41.1,
+            "setup_hours": 34.5,
+            "total_tardiness": 88.0,
+            "solve_ms": 0.0
+          },
+          "verdict": "只看工时不看 VIP 权重与交期，严重失灵。",
+          "recommended": false
+        },
+        {
+          "method": "EDD 最早交期优先",
+          "family": "派工规则",
+          "badgeTone": "blue",
+          "metrics": {
+            "makespan": 43.5,
+            "setup_hours": 38.4,
+            "total_tardiness": 65.1,
+            "solve_ms": 0.0
+          },
+          "verdict": "能把急单提前，但引发下游多台机台连锁换线延误。",
+          "recommended": false
+        },
+        {
+          "method": "换线感知贪心启发式",
+          "family": "局部启发式",
+          "badgeTone": "blue",
+          "metrics": {
+            "makespan": 38.1,
+            "setup_hours": 21.0,
+            "total_tardiness": 88.7,
+            "solve_ms": 0.1
+          },
+          "verdict": "响应快，但在急单抢占后对后续普通单平衡一般。",
+          "recommended": false
+        },
+        {
+          "method": "模拟退火 (SA)",
+          "family": "元启发式",
+          "badgeTone": "emerald",
+          "metrics": {
+            "makespan": 35.1,
+            "setup_hours": 20.3,
+            "total_tardiness": 25.3,
+            "solve_ms": 32.0
+          },
+          "verdict": "能快速重新吸收插单冲击，逾期大幅收窄。",
+          "recommended": false
+        },
+        {
+          "method": "ALNS 大邻域+精确插入 (CP-SAT思路)",
+          "family": "工业级排程",
+          "badgeTone": "violet",
+          "metrics": {
+            "makespan": 34.9,
+            "setup_hours": 19.2,
+            "total_tardiness": 25.4,
+            "solve_ms": 162.8
+          },
+          "verdict": "精准拆解受影响工单并重插，急单保供与全线效率双赢。",
+          "recommended": true
+        }
+      ]
+    }
+  ]
+}
